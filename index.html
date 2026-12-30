@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADDRESS IV: INTO THE WOODS (VR)</title>
+<meta name="description" content="A PS1-style psychological survival horror game set in a forest at night, for VR headsets in the browser. Move with your arms, climb trees, keep a fire going, photograph wildlife, and survive until sunrise.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Yellowtail&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" hidden>
+  <div id="cross"></div>
+  <div id="obj"><span id="time"></span><b id="act"></b><ul id="objl"></ul></div>
+  <div id="help" hidden></div>
+  <div id="prompt" hidden><i id="ring"></i><span id="ptext"></span></div>
+  <div id="heldn"></div>
+  <div id="meters"><label>Warmth</label><div id="warm"><i></i></div><label>Stamina</label><div id="sta"><i></i></div><label>Phone</label><div id="bat"><i></i></div></div>
+  <div id="save">SAVED</div>
+  <div id="touch" hidden>
+    <div id="stick"><i></i></div>
+    <button class="tb big" id="bUse">Use</button><button class="tb" id="bPick">Pick up</button><button class="tb" id="bDrop">Drop</button>
+    <button class="tb" id="bCr">Crouch</button><button class="tb" id="bRun">Sprint</button><button class="tb" id="bFl">Light</button>
+    <button class="tb s" id="bPh">Phone</button><button class="tb s" id="bInv">Items</button><button class="tb s" id="bPause">Pause</button>
+  </div>
+</div>
+<div id="finder" hidden><i></i><i></i><i></i><i></i><span id="fbat"></span><span id="fzoom">1.0x</span><img id="fprev" alt=""><div id="fflash"></div>
+  <div id="fctl"><button class="tb s" id="fx">Close</button><button class="tb s" id="fout" aria-label="Zoom out">-</button><button class="tb big" id="fshut" aria-label="Take photograph"></button><button class="tb s" id="fin" aria-label="Zoom in">+</button></div></div>
+<div id="sub"></div>
+<div id="toast"></div>
+<div id="banner" hidden></div>
+<div id="notify" hidden><small></small><p></p></div>
+<div id="title" hidden><small></small><p></p></div>
+<div id="introph" hidden><p>NO SERVICE</p><b>12:17 AM</b><p>BATTERY: 68%</p></div>
+
+<div id="phone" hidden><div id="pbar"><span id="psig"></span><span id="pbars"></span><b id="ptime"></b><span id="pbat"></span></div>
+  <div id="phead"><button id="pback">Back</button><b id="ptitle"></b></div><div id="pbody"></div>
+  <div id="pfoot"><button id="phome">Home</button><button id="poff">Put away</button></div></div>
+
+<section id="boot" class="scr"><p id="bmsg">Loading</p><p class="dim" id="bnote">Horror themes, darkness and flickering light. Headphones recommended.<br>Flicker can be reduced in Settings.</p></section>
+<section id="menu" class="scr" hidden><canvas id="logo" width="360" height="120" role="img" aria-label="ADDRESS IV: Into the Woods"></canvas>
+  <nav><button data-a="vr" class="vrb" hidden>Enter VR</button><button id="mNew">New Game</button><button id="mCont">Continue</button><button id="mJr">Wildlife Journal</button><button id="mGal">Photo Gallery</button><button id="mEnd">Endings</button><button id="mSet">Settings</button><button data-a="vrset">VR settings</button><button data-a="vrhow">VR controls</button><button data-a="full">Full screen</button><button id="mQuit">Quit</button></nav><p class="dim" id="ends"></p></section>
+<section id="off" class="scr" hidden><p>It is now safe to close this tab.</p><button id="oBack">Turn back on</button></section>
+
+<section id="pause" class="mod" hidden><h2>Paused</h2><nav><button data-a="resume">Resume</button><button data-a="settings">Settings</button><button data-a="controls" class="novr">Controls</button><button data-a="vrset">VR settings</button><button data-a="vrhow">VR controls</button><button data-a="vr" class="vrb" hidden>Enter VR</button><button data-a="full">Full screen</button><button data-a="retry">Load last checkpoint</button><button data-a="quit">Save and quit to menu</button></nav></section>
+<section id="controls" class="mod" hidden><h2>Controls</h2>
+  <dl><dt>Move</dt><dd>WASD, or left thumb</dd><dt>Look</dt><dd>Mouse, or right thumb (arrow keys also turn)</dd><dt>Use, pick up</dt><dd>E or click, or Use / Pick up</dd><dt>Drop what you carry</dt><dd>G, or Drop</dd><dt>Sprint</dt><dd>Shift, or Sprint</dd><dt>Crouch</dt><dd>C, or Crouch</dd><dt>Flashlight</dt><dd>F, or Light</dd><dt>Phone</dt><dd>P, or Phone</dd><dt>Camera shortcut</dt><dd>V. Wheel zooms, click takes the picture</dd><dt>Journal, maps</dt><dd>J, M</dd><dt>Inventory</dt><dd>Tab, or Items</dd><dt>Pause</dt><dd>Esc, or Pause</dd></dl><button data-a="back">Back</button></section>
+<section id="settings" class="mod" hidden><h2>Settings</h2>
+  <label>Length of the night<select id="sNight"><option value="15">Short, 15 minutes</option><option value="25">Normal, 25 minutes</option><option value="40">Long, 40 minutes</option></select></label>
+  <label class="novr">Mouse sensitivity<input type="range" id="sSens" min=".2" max="3" step=".05"></label>
+  <label class="novr">Touch sensitivity<input type="range" id="sTsens" min=".2" max="3" step=".05"></label>
+  <label>Volume<input type="range" id="sVol" min="0" max="1" step=".02"></label>
+  <label>Brightness<input type="range" id="sBright" min=".7" max="1.9" step=".05"></label>
+  <label class="novr">Distortion<input type="range" id="sVhs" min="0" max="1.5" step=".05"></label>
+  <label class="novr">Resolution<select id="sRes"><option value="180">180 lines</option><option value="240">240 lines (PS1)</option><option value="360">360 lines</option></select></label>
+  <label class="ck"><input type="checkbox" id="sFlicker">Reduce flicker and flashing</label>
+  <label class="ck novr"><input type="checkbox" id="sInvert">Invert vertical look</label>
+  <button data-a="back">Done</button></section>
+<section id="vrset" class="mod" hidden><h2>VR settings</h2>
+  <label>Movement<select id="vMove"><option value="arms">Arms only</option><option value="both">Arms and thumbstick</option></select></label>
+  <label>Turning<select id="vTurn"><option value="45">Snap, 45 degrees</option><option value="30">Snap, 30 degrees</option><option value="smooth">Smooth</option><option value="off">Off, turn yourself</option></select></label>
+  <label>Phone in<select id="vHand"><option value="l">Left hand</option><option value="r">Right hand</option></select></label>
+  <label>Arm reach<input type="range" id="vArm" min="1" max="1.7" step=".05"></label>
+  <label>Eye height<input type="range" id="vEye" min=".8" max="1.4" step=".05"></label>
+  <label>Sharpness (re-enter VR)<select id="vRes"><option value="0.6">Low, fastest</option><option value="0.8">Medium</option><option value="1">Full</option></select></label>
+  <label class="ck"><input type="checkbox" id="vVig">Darken the edges while moving</label>
+  <button data-a="vrheight">Set my height again</button><button data-a="back">Done</button></section>
+<section id="vrhow" class="mod" hidden><h2>VR controls</h2>
+  <dl><dt>Move</dt><dd>Push off the ground with your hands. Push down and back, then lift. Two hands jump.</dd><dt>Climb</dt><dd>Squeeze the grip on a trunk and pull. It costs stamina. He cannot reach you up there.</dd><dt>Use, pick up</dt><dd>Point a hand and pull its trigger. Hold it for slow jobs.</dd><dt>Phone</dt><dd>X. Press the screen with your other hand's pointer.</dd><dt>Flashlight</dt><dd>Y. It shines from the phone.</dd><dt>Camera</dt><dd>A. Aim the phone, either trigger shoots, stick up or down zooms.</dd><dt>Drop, or items</dt><dd>B</dd><dt>Turn, scroll</dt><dd>Right stick</dd><dt>Crouch</dt><dd>Duck, or click the right stick</dd><dt>Pause</dt><dd>Click the left stick</dd></dl><button data-a="back">Back</button></section>
+<section id="inv" class="mod" hidden><h2>What you are carrying</h2><div id="invl"></div><button data-a="back">Close</button></section>
+<section id="read" class="mod paper" hidden><h2></h2><p></p><button data-a="back">Put away</button></section>
+<section id="photo" class="mod paper" hidden><h2></h2><img alt=""><p></p><button data-a="back">Put away</button></section>
+<section id="choose" class="mod" hidden><h2></h2><nav></nav></section>
+<section id="keypad" class="mod" hidden><h2>Wing door</h2><output id="kp">_ _ _ _</output><div id="keys"></div><button data-a="back">Step away</button></section>
+<section id="endings" class="mod" hidden><h2>Endings</h2><div id="endl"></div><button data-a="back">Back</button></section>
+<section id="slides" class="scr" hidden><small></small><img alt=""><p></p><button></button></section>
+<section id="end" class="scr" hidden><small></small><h1></h1><p></p><button id="eMenu">Main menu</button></section>
+
+<script src="js/three.min.js"></script>
+<script src="js/face.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/game.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/fac.js"></script>
+<script src="js/main.js"></script>
+<script src="js/vr.js"></script>
+</body>
+</html>
